@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowLeft,
+  CheckCircle2,
   Eye,
   EyeOff,
   KeyRound,
@@ -9,13 +11,16 @@ import {
   ShieldCheck,
   UserCheck,
   Users,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
 import { usePortal } from '../context/AuthContext';
 import { getHomePathForRole } from '../components/ProtectedRoute';
+import { validateEmail, validateLoginForm } from '../utils/authValidation';
 import './AuthPages.css';
 
 export default function LoginPage() {
-  const { login, loginAsSampleRole } = usePortal();
+  const { currentUser, token, backendConnected, apiBaseUrl, login, loginAsSampleRole } = usePortal();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,25 +30,49 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotError, setForgotError] = useState('');
   const [forgotNotice, setForgotNotice] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  if (currentUser && token) {
+    return <Navigate to={getHomePathForRole(currentUser.role)} replace />;
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
     setError('');
+
+    const { isValid, errors } = validateLoginForm({ email, password });
+    if (!isValid) {
+      setFieldErrors(errors);
+      setError('Please correct the highlighted fields below.');
+      return;
+    }
+
+    setFieldErrors({});
+    setSubmitting(true);
     const res = await login(email, password);
     setSubmitting(false);
+
     if (!res.ok) {
+      if (res.validationErrors) {
+        setFieldErrors({
+          email: res.validationErrors.email || '',
+          password: res.validationErrors.password || '',
+        });
+      }
       setError(res.error);
       return;
     }
-    navigate(getHomePathForRole(res.user.role));
+
+    navigate(getHomePathForRole(res.user.role), { replace: true });
   };
 
   const handleSampleSignIn = async (role) => {
     setError('');
+    setFieldErrors({});
     setSubmitting(true);
     const res = await loginAsSampleRole(role);
     setSubmitting(false);
@@ -51,14 +80,20 @@ export default function LoginPage() {
       setError(res.error);
       return;
     }
-    navigate(getHomePathForRole(res.user.role));
+    navigate(getHomePathForRole(res.user.role), { replace: true });
   };
 
   const handleForgotSubmit = (e) => {
     e.preventDefault();
-    if (!forgotEmail.trim()) return;
+    const emailErr = validateEmail(forgotEmail);
+    if (emailErr) {
+      setForgotError(emailErr);
+      setForgotNotice('');
+      return;
+    }
+    setForgotError('');
     setForgotNotice(
-      `Password reset instructions are not mailed in local dev mode. Contact your administrator or register a new account if needed (entered: ${forgotEmail.trim()}).`
+      `Password recovery email delivery (/api/auth/forgot-password) is not yet implemented on the backend. Please contact your system administrator or create a new account (entered: ${forgotEmail.trim()}).`
     );
   };
 
@@ -76,37 +111,76 @@ export default function LoginPage() {
           </span>
           <h1>Welcome Back to NovaHire AI</h1>
           <p>
-            Sign in with your registered credentials to access your Job Seeker or Recruiter
-            dashboard.
+            Sign in with your registered credentials to verify your JWT session with the Spring Boot
+            backend and open your Job Seeker, Recruiter, or Admin dashboard.
           </p>
 
+          <div className={`api-status-pill ${backendConnected ? 'connected' : 'offline'}`}>
+            {backendConnected ? <Wifi size={15} /> : <WifiOff size={15} />}
+            <span>
+              {backendConnected
+                ? 'Backend Auth API Connected'
+                : `Backend Auth API Offline (${apiBaseUrl})`}
+            </span>
+          </div>
+
           <div className="sample-login-box">
-            <span className="sample-login-title">Quick Sign-In (Sample Accounts)</span>
+            <span className="sample-login-title">
+              Seeded Test Accounts (Database Sign-In)
+            </span>
             <div className="sample-role-btns">
               <button
                 type="button"
                 className="btn btn-outline-light btn-sm"
                 onClick={() => handleSampleSignIn('JOB_SEEKER')}
+                disabled={submitting || !backendConnected}
+                title={
+                  backendConnected
+                    ? 'Sign in via POST /api/auth/login'
+                    : 'Start the Spring Boot backend to authenticate seeded users'
+                }
               >
-                <UserCheck size={15} /> Sample Job Seeker
+                <UserCheck size={15} /> Job Seeker
               </button>
               <button
                 type="button"
                 className="btn btn-outline-light btn-sm"
                 onClick={() => handleSampleSignIn('RECRUITER')}
+                disabled={submitting || !backendConnected}
+                title={
+                  backendConnected
+                    ? 'Sign in via POST /api/auth/login'
+                    : 'Start the Spring Boot backend to authenticate seeded users'
+                }
               >
-                <Users size={15} /> Sample Recruiter
+                <Users size={15} /> Recruiter
               </button>
               <button
                 type="button"
                 className="btn btn-outline-light btn-sm"
                 onClick={() => handleSampleSignIn('ADMIN')}
+                disabled={submitting || !backendConnected}
+                title={
+                  backendConnected
+                    ? 'Sign in via POST /api/auth/login'
+                    : 'Start the Spring Boot backend to authenticate seeded users'
+                }
               >
-                <ShieldCheck size={15} /> Sample Admin
+                <ShieldCheck size={15} /> Admin
               </button>
             </div>
             <small className="sample-creds-hint">
-              Sample password: <code>SampleDev#2026</code> (e.g. <code>seeker@novahire.demo</code>)
+              {backendConnected ? (
+                <>
+                  Authenticates against live backend (<code>SampleDev#2026</code> /{' '}
+                  <code>seeker@novahire.demo</code>)
+                </>
+              ) : (
+                <>
+                  Requires running Spring Boot backend (<code>dev</code> or <code>local</code>{' '}
+                  profile) connected to PostgreSQL/H2. Offline fake login is disabled.
+                </>
+              )}
             </small>
           </div>
         </div>
@@ -114,48 +188,55 @@ export default function LoginPage() {
         <div className="auth-form-card card animate-fade-up">
           <div className="auth-form-header">
             <h2>Login to Your Account</h2>
-            <p>Enter your email address and password below.</p>
+            <p>Enter your registered email address and password below.</p>
           </div>
 
           {registeredMessage && (
-            <div
-              className="sample-banner"
-              style={{
-                background: 'var(--success-bg)',
-                borderColor: 'var(--success-border)',
-                color: 'var(--success-text)',
-                marginBottom: '16px',
-              }}
-            >
-              <strong>{registeredMessage}</strong>
+            <div className="auth-alert-success" role="status">
+              <CheckCircle2 size={18} />
+              <span>{registeredMessage}</span>
             </div>
           )}
 
-          {error && <div className="auth-alert-error">{error}</div>}
+          {error && (
+            <div className="auth-alert-error" role="alert">
+              <AlertCircle size={18} />
+              <span>{error}</span>
+            </div>
+          )}
 
-          <form onSubmit={handleSubmit} className="auth-form">
+          <form onSubmit={handleSubmit} className="auth-form" noValidate>
             <div className="form-group">
               <label className="form-label" htmlFor="login-email">
-                Email Address
+                Email Address *
               </label>
               <input
                 id="login-email"
+                name="email"
                 type="email"
-                className="form-input"
-                placeholder="seeker@novahire.demo"
+                autoComplete="email"
+                className={`form-input ${fieldErrors.email ? 'input-error' : ''}`}
+                placeholder="name@example.com"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
+                  setFieldErrors((prev) => ({ ...prev, email: '' }));
                   setError('');
                 }}
-                required
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
               />
+              {fieldErrors.email && (
+                <span id="login-email-error" className="field-error-text">
+                  {fieldErrors.email}
+                </span>
+              )}
             </div>
 
             <div className="form-group">
               <div className="label-row">
                 <label className="form-label" htmlFor="login-password">
-                  Password
+                  Password *
                 </label>
                 <button
                   type="button"
@@ -163,6 +244,7 @@ export default function LoginPage() {
                   onClick={() => {
                     setShowForgot((prev) => !prev);
                     setForgotNotice('');
+                    setForgotError('');
                   }}
                 >
                   Forgot password?
@@ -171,15 +253,19 @@ export default function LoginPage() {
               <div className="password-input-wrap">
                 <input
                   id="login-password"
+                  name="password"
                   type={showPassword ? 'text' : 'password'}
-                  className="form-input password-input"
+                  autoComplete="current-password"
+                  className={`form-input password-input ${fieldErrors.password ? 'input-error' : ''}`}
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => {
                     setPassword(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, password: '' }));
                     setError('');
                   }}
-                  required
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
                 />
                 <button
                   type="button"
@@ -190,6 +276,11 @@ export default function LoginPage() {
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
+              {fieldErrors.password && (
+                <span id="login-password-error" className="field-error-text">
+                  {fieldErrors.password}
+                </span>
+              )}
             </div>
 
             <button
@@ -202,7 +293,7 @@ export default function LoginPage() {
           </form>
 
           {showForgot && (
-            <form onSubmit={handleForgotSubmit} className="forgot-box">
+            <form onSubmit={handleForgotSubmit} className="forgot-box" noValidate>
               <label className="form-label" htmlFor="forgot-email">
                 Password Recovery
               </label>
@@ -210,16 +301,19 @@ export default function LoginPage() {
                 <input
                   id="forgot-email"
                   type="email"
-                  className="form-input"
+                  className={`form-input ${forgotError ? 'input-error' : ''}`}
                   placeholder="Enter your registered email"
                   value={forgotEmail}
-                  onChange={(e) => setForgotEmail(e.target.value)}
-                  required
+                  onChange={(e) => {
+                    setForgotEmail(e.target.value);
+                    setForgotError('');
+                  }}
                 />
                 <button type="submit" className="btn btn-secondary btn-sm">
-                  Request Reset
+                  Check Recovery
                 </button>
               </div>
+              {forgotError && <span className="field-error-text">{forgotError}</span>}
               {forgotNotice && <small className="forgot-note">{forgotNotice}</small>}
             </form>
           )}

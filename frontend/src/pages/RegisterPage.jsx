@@ -1,11 +1,24 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Briefcase, Eye, EyeOff, Sparkles, UserPlus } from 'lucide-react';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Briefcase,
+  Check,
+  Eye,
+  EyeOff,
+  Sparkles,
+  UserPlus,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
 import { usePortal } from '../context/AuthContext';
+import { getHomePathForRole } from '../components/ProtectedRoute';
+import { getPasswordStrength, validateRegisterForm } from '../utils/authValidation';
 import './AuthPages.css';
 
 export default function RegisterPage() {
-  const { register } = usePortal();
+  const { currentUser, token, backendConnected, apiBaseUrl, register } = usePortal();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -20,46 +33,58 @@ export default function RegisterPage() {
     skills: 'Java 21, Spring Boot, React.js, PostgreSQL',
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  if (currentUser && token) {
+    return <Navigate to={getHomePathForRole(currentUser.role)} replace />;
+  }
+
+  const strength = getPasswordStrength(form.password);
+  const passwordsMatch =
+    Boolean(form.confirmPassword) && form.password === form.confirmPassword;
+
   const handleChange = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
+    setFieldErrors((prev) => ({ ...prev, [field]: '' }));
     setError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.password) {
-      setError('Please fill in all required fields.');
-      return;
-    }
-    if (form.password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
-    if (form.password !== form.confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
-    if (form.role === 'RECRUITER' && !form.company.trim()) {
-      setError('Please provide your company name for a Recruiter account.');
+    setError('');
+
+    const { isValid, errors } = validateRegisterForm(form);
+    if (!isValid) {
+      setFieldErrors(errors);
+      setError('Please correct the highlighted fields below.');
       return;
     }
 
+    setFieldErrors({});
     setSubmitting(true);
     const res = await register(form);
     setSubmitting(false);
+
     if (!res.ok) {
+      if (res.validationErrors) {
+        setFieldErrors({
+          name: res.validationErrors.fullName || '',
+          email: res.validationErrors.email || '',
+          password: res.validationErrors.password || '',
+          company: res.validationErrors.companyName || '',
+        });
+      }
       setError(res.error);
       return;
     }
 
-    // Sequential flow: Home -> Register -> Login -> Dashboard
     navigate('/login', {
       state: {
         registeredEmail: res.email,
-        registeredMessage: 'Registration successful! Please log in to open your dashboard.',
+        registeredMessage: 'Registration successful! Please log in with your email and password.',
       },
     });
   };
@@ -81,20 +106,30 @@ export default function RegisterPage() {
             Register as a Job Seeker to search jobs, analyze resumes, and track applications, or
             register as a Recruiter to publish roles and hire top talent.
           </p>
+
+          <div className={`api-status-pill ${backendConnected ? 'connected' : 'offline'}`}>
+            {backendConnected ? <Wifi size={15} /> : <WifiOff size={15} />}
+            <span>
+              {backendConnected
+                ? 'Backend Auth API Connected'
+                : `Backend Auth API Offline (${apiBaseUrl})`}
+            </span>
+          </div>
+
           <ul className="auth-highlights">
-            <li>BCrypt-hashed passwords and JWT authentication</li>
-            <li>Personalized AI job match scores across all listings</li>
+            <li>BCrypt-hashed passwords and stateless JWT authentication</li>
+            <li>PostgreSQL / JPA persistence for users and role profiles</li>
             <li>Dedicated role-based Candidate and Recruiter dashboards</li>
           </ul>
         </div>
 
         <div className="auth-form-card card animate-fade-up">
           <div className="auth-form-header">
-            <h2>Register</h2>
-            <p>Choose your role and complete your details below.</p>
+            <h2>Create Account</h2>
+            <p>Select your role and complete all required fields below.</p>
           </div>
 
-          <div className="role-toggle-grid">
+          <div className="role-toggle-grid" role="group" aria-label="Account role">
             <button
               type="button"
               className={`role-toggle-btn ${form.role === 'JOB_SEEKER' ? 'active' : ''}`}
@@ -111,9 +146,14 @@ export default function RegisterPage() {
             </button>
           </div>
 
-          {error && <div className="auth-alert-error">{error}</div>}
+          {error && (
+            <div className="auth-alert-error" role="alert">
+              <AlertCircle size={18} />
+              <span>{error}</span>
+            </div>
+          )}
 
-          <form onSubmit={handleSubmit} className="auth-form">
+          <form onSubmit={handleSubmit} className="auth-form" noValidate>
             <div className="grid-2">
               <div className="form-group">
                 <label className="form-label" htmlFor="reg-name">
@@ -121,12 +161,21 @@ export default function RegisterPage() {
                 </label>
                 <input
                   id="reg-name"
+                  name="fullName"
                   type="text"
-                  className="form-input"
+                  autoComplete="name"
+                  className={`form-input ${fieldErrors.name ? 'input-error' : ''}`}
                   placeholder="e.g. Riya Verma"
                   value={form.name}
                   onChange={(e) => handleChange('name', e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={fieldErrors.name ? 'reg-name-error' : undefined}
                 />
+                {fieldErrors.name && (
+                  <span id="reg-name-error" className="field-error-text">
+                    {fieldErrors.name}
+                  </span>
+                )}
               </div>
 
               <div className="form-group">
@@ -135,12 +184,21 @@ export default function RegisterPage() {
                 </label>
                 <input
                   id="reg-email"
+                  name="email"
                   type="email"
-                  className="form-input"
+                  autoComplete="email"
+                  className={`form-input ${fieldErrors.email ? 'input-error' : ''}`}
                   placeholder="riya@example.com"
                   value={form.email}
                   onChange={(e) => handleChange('email', e.target.value)}
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? 'reg-email-error' : undefined}
                 />
+                {fieldErrors.email && (
+                  <span id="reg-email-error" className="field-error-text">
+                    {fieldErrors.email}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -152,12 +210,21 @@ export default function RegisterPage() {
                   </label>
                   <input
                     id="reg-company"
+                    name="companyName"
                     type="text"
-                    className="form-input"
+                    autoComplete="organization"
+                    className={`form-input ${fieldErrors.company ? 'input-error' : ''}`}
                     placeholder="e.g. CloudScale Systems"
                     value={form.company}
                     onChange={(e) => handleChange('company', e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.company)}
+                    aria-describedby={fieldErrors.company ? 'reg-company-error' : undefined}
                   />
+                  {fieldErrors.company && (
+                    <span id="reg-company-error" className="field-error-text">
+                      {fieldErrors.company}
+                    </span>
+                  )}
                 </div>
                 <div className="form-group">
                   <label className="form-label" htmlFor="reg-loc">
@@ -223,11 +290,15 @@ export default function RegisterPage() {
                 <div className="password-input-wrap">
                   <input
                     id="reg-pass"
+                    name="password"
                     type={showPassword ? 'text' : 'password'}
-                    className="form-input password-input"
+                    autoComplete="new-password"
+                    className={`form-input password-input ${fieldErrors.password ? 'input-error' : ''}`}
                     placeholder="Min. 6 characters"
                     value={form.password}
                     onChange={(e) => handleChange('password', e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.password)}
+                    aria-describedby={fieldErrors.password ? 'reg-pass-error' : undefined}
                   />
                   <button
                     type="button"
@@ -238,21 +309,71 @@ export default function RegisterPage() {
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
+                {fieldErrors.password && (
+                  <span id="reg-pass-error" className="field-error-text">
+                    {fieldErrors.password}
+                  </span>
+                )}
               </div>
+
               <div className="form-group">
                 <label className="form-label" htmlFor="reg-confirm">
                   Confirm Password *
                 </label>
-                <input
-                  id="reg-confirm"
-                  type={showPassword ? 'text' : 'password'}
-                  className="form-input"
-                  placeholder="Re-enter password"
-                  value={form.confirmPassword}
-                  onChange={(e) => handleChange('confirmPassword', e.target.value)}
-                />
+                <div className="password-input-wrap">
+                  <input
+                    id="reg-confirm"
+                    name="confirmPassword"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    className={`form-input password-input ${
+                      fieldErrors.confirmPassword ? 'input-error' : ''
+                    }`}
+                    placeholder="Re-enter password"
+                    value={form.confirmPassword}
+                    onChange={(e) => handleChange('confirmPassword', e.target.value)}
+                    aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                    aria-describedby={
+                      fieldErrors.confirmPassword ? 'reg-confirm-error' : undefined
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle-btn"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={
+                      showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
+                    }
+                  >
+                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                {fieldErrors.confirmPassword && (
+                  <span id="reg-confirm-error" className="field-error-text">
+                    {fieldErrors.confirmPassword}
+                  </span>
+                )}
               </div>
             </div>
+
+            {form.password && (
+              <div className="password-rules-box">
+                <span className="password-strength-label">
+                  Password strength: <strong>{strength.label}</strong>
+                </span>
+                <div className="password-rules-list">
+                  <span className={`password-rule ${strength.checks.minLength ? 'met' : ''}`}>
+                    <Check size={13} /> 6+ characters
+                  </span>
+                  <span className={`password-rule ${strength.checks.hasNumber ? 'met' : ''}`}>
+                    <Check size={13} /> Includes a number
+                  </span>
+                  <span className={`password-rule ${passwordsMatch ? 'met' : ''}`}>
+                    <Check size={13} /> Passwords match
+                  </span>
+                </div>
+              </div>
+            )}
 
             <button
               type="submit"

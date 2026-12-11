@@ -66,6 +66,30 @@
   color: var(--cyan-400);
 }
 
+.api-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.82rem;
+  font-weight: 600;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.api-status-pill.connected {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #a7f3d0;
+}
+
+.api-status-pill.offline {
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
 .sample-login-box {
   margin-top: 8px;
   padding: 16px;
@@ -153,7 +177,10 @@
 }
 
 .auth-alert-error {
-  padding: 11px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
   border-radius: var(--radius-md);
   background: var(--danger-bg);
   border: 1px solid var(--danger-border);
@@ -161,6 +188,77 @@
   font-size: 0.88rem;
   font-weight: 600;
   margin-bottom: 16px;
+}
+
+.auth-alert-error svg,
+.auth-alert-success svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.auth-alert-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.form-input.input-error {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.form-input.input-error:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.field-error-text {
+  display: block;
+  color: #dc2626;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.password-rules-box {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.password-strength-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.password-rules-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.password-rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.password-rule.met {
+  color: #047857;
+  font-weight: 600;
 }
 
 .auth-form {
@@ -261,5 +359,14 @@
   .auth-form-card,
   .auth-info-panel {
     padding: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-page {
+    padding: 20px 0 48px;
+  }
+  .forgot-row {
+    flex-direction: column;
   }
 }
