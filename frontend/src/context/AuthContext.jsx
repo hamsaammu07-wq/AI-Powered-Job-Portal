@@ -253,7 +253,7 @@ export function PortalProvider({ children }) {
         name: res.fullName,
         email: res.email,
         role: res.role,
-        skills: ['Java 21', 'Spring Boot', 'React.js', 'PostgreSQL'],
+        skills: ['Java', 'SQL', 'HTML', 'CSS', 'JavaScript'],
         isSample: false,
       };
       setToken(res.token);
@@ -263,6 +263,22 @@ export function PortalProvider({ children }) {
       await refreshAuthenticatedData(res.token, userObj);
       return { ok: true, user: userObj };
     } catch (err) {
+      // Only fall back to local demo accounts if backend server is unreachable (e.g., static GitHub Pages)
+      if (err instanceof TypeError) {
+        const sampleMatch = SAMPLE_USERS.find(
+          (u) => u.email.toLowerCase() === email.trim().toLowerCase() && password === 'SampleDev#2026'
+        );
+        if (sampleMatch) {
+          setToken('demo-offline-token');
+          setCurrentUser(sampleMatch);
+          return { ok: true, user: sampleMatch };
+        }
+        return {
+          ok: false,
+          error:
+            'Backend API is not running locally. Use one of the Sample Account buttons on the left to preview the portal on GitHub Pages.',
+        };
+      }
       return { ok: false, error: err.message || 'Invalid email or password.' };
     }
   };
