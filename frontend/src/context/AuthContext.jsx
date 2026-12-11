@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { apiRequest } from '../api/apiClient';
+import { API_BASE_URL, apiRequest } from '../api/apiClient';
 import {
   SAMPLE_APPLICATIONS,
   SAMPLE_JOBS,
