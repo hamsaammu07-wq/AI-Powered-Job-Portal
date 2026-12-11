@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { API_BASE_URL, apiRequest } from '../api/apiClient';
+import { API_BASE_URL, IS_API_CONFIGURED, apiRequest } from '../api/apiClient';
 import {
   SAMPLE_APPLICATIONS,
   SAMPLE_JOBS,
@@ -118,6 +118,10 @@ export function PortalProvider({ children }) {
   }, [currentUser, token]);
 
   const refreshJobs = useCallback(async () => {
+    if (!IS_API_CONFIGURED) {
+      setBackendConnected(false);
+      return false;
+    }
     try {
       const [data, meta] = await Promise.all([
         apiRequest('/jobs'),
@@ -279,7 +283,9 @@ export function PortalProvider({ children }) {
         return {
           ok: false,
           networkError: true,
-          error: `Authentication server unreachable (${API_BASE_URL}). Start the Spring Boot backend connected to PostgreSQL/H2 to verify credentials.`,
+          error: IS_API_CONFIGURED
+            ? `Authentication server unreachable (${API_BASE_URL}). Verify the Spring Boot backend is running and connected to PostgreSQL.`
+            : 'Production backend URL is not configured yet (VITE_API_BASE_URL is unset). Deploy the Spring Boot backend and set VITE_API_BASE_URL to enable live login.',
         };
       }
       return {
@@ -333,7 +339,9 @@ export function PortalProvider({ children }) {
         return {
           ok: false,
           networkError: true,
-          error: `Authentication server unreachable (${API_BASE_URL}). Start the Spring Boot backend connected to PostgreSQL/H2 to register new users.`,
+          error: IS_API_CONFIGURED
+            ? `Authentication server unreachable (${API_BASE_URL}). Verify the Spring Boot backend is running and connected to PostgreSQL.`
+            : 'Production backend URL is not configured yet (VITE_API_BASE_URL is unset). Deploy the Spring Boot backend and set VITE_API_BASE_URL to register users.',
         };
       }
       return {
@@ -526,6 +534,7 @@ export function PortalProvider({ children }) {
     <PortalContext.Provider
       value={{
         backendConnected,
+        isApiConfigured: IS_API_CONFIGURED,
         apiBaseUrl: API_BASE_URL,
         token,
         currentUser,

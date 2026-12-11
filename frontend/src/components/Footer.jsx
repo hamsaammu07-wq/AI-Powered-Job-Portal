@@ -5,7 +5,8 @@ import { usePortal } from '../context/AuthContext';
 import './Footer.css';
 
 export default function Footer() {
-  const { resetSampleData, backendConnected, currentUser } = usePortal();
+  const { resetSampleData, backendConnected, isApiConfigured, apiBaseUrl, currentUser } =
+    usePortal();
 
   return (
     <footer className="site-footer">
@@ -71,8 +72,10 @@ export default function Footer() {
           <h4>Session</h4>
           <p className="footer-note">
             {backendConnected
-              ? 'Connected to Spring Boot REST API on port 8080.'
-              : 'Offline preview mode — start Spring Boot on port 8080 for live persistence.'}
+              ? `Connected to Spring Boot REST API (${apiBaseUrl}).`
+              : isApiConfigured
+              ? `Backend API (${apiBaseUrl}) unreachable — running in preview mode.`
+              : 'Static frontend preview — set VITE_API_BASE_URL to connect a deployed Spring Boot backend.'}
           </p>
           <button
             type="button"

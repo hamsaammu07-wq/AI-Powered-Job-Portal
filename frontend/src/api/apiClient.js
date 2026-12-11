@@ -1,5 +1,12 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
+const RAW_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim();
+
+export const IS_DEV_MODE = import.meta.env.DEV;
+export const API_BASE_URL = RAW_API_BASE_URL
+  ? RAW_API_BASE_URL.replace(/\/+$/, '')
+  : IS_DEV_MODE
+    ? 'http://localhost:8080/api'
+    : '';
+export const IS_API_CONFIGURED = Boolean(API_BASE_URL);
 
 export class ApiError extends Error {
   constructor(message, status, validationErrors = null) {
@@ -13,6 +20,12 @@ export async function apiRequest(
   path,
   { method = 'GET', body, token, isFormData = false } = {}
 ) {
+  if (!IS_API_CONFIGURED) {
+    throw new TypeError(
+      'Production backend API URL is not configured (VITE_API_BASE_URL is unset).'
+    );
+  }
+
   const headers = {};
   if (token) {
     headers.Authorization = `Bearer ${token}`;
@@ -55,5 +68,3 @@ export async function apiRequest(
 
   return data;
 }
-
-export { API_BASE_URL };

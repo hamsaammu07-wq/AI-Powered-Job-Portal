@@ -4,7 +4,7 @@ import { usePortal } from '../context/AuthContext';
 import './SampleDataBanner.css';
 
 export default function SampleDataBanner({ message }) {
-  const { backendConnected } = usePortal();
+  const { backendConnected, isApiConfigured, apiBaseUrl } = usePortal();
 
   if (backendConnected) {
     return (
@@ -23,11 +23,15 @@ export default function SampleDataBanner({ message }) {
           <CheckCircle2 size={14} /> LIVE SPRING BOOT API
         </span>
         <span className="sample-banner-text">
-          Connected to Java 21 Spring Boot backend at <code>http://localhost:8080/api</code>.
+          Connected to Java 21 Spring Boot backend at <code>{apiBaseUrl}</code>.
         </span>
       </div>
     );
   }
+
+  const defaultOfflineMessage = isApiConfigured
+    ? `Backend API at ${apiBaseUrl} is unreachable. Displaying local sample preview data.`
+    : 'Production backend API URL is not configured (VITE_API_BASE_URL unset). Displaying sample preview data.';
 
   return (
     <div className="sample-banner" role="note">
@@ -35,8 +39,7 @@ export default function SampleDataBanner({ message }) {
         <Database size={14} /> SAMPLE DATA
       </span>
       <span className="sample-banner-text">
-        {message ||
-          'Backend API at http://localhost:8080 is offline. Displaying local sample preview data.'}
+        {message || defaultOfflineMessage}
       </span>
     </div>
   );

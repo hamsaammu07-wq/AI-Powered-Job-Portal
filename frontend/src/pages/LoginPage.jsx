@@ -20,7 +20,15 @@ import { validateEmail, validateLoginForm } from '../utils/authValidation';
 import './AuthPages.css';
 
 export default function LoginPage() {
-  const { currentUser, token, backendConnected, apiBaseUrl, login, loginAsSampleRole } = usePortal();
+  const {
+    currentUser,
+    token,
+    backendConnected,
+    isApiConfigured,
+    apiBaseUrl,
+    login,
+    loginAsSampleRole,
+  } = usePortal();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -119,8 +127,10 @@ export default function LoginPage() {
             {backendConnected ? <Wifi size={15} /> : <WifiOff size={15} />}
             <span>
               {backendConnected
-                ? 'Backend Auth API Connected'
-                : `Backend Auth API Offline (${apiBaseUrl})`}
+                ? `Backend Auth API Connected (${apiBaseUrl})`
+                : isApiConfigured
+                ? `Backend Auth API Offline (${apiBaseUrl})`
+                : 'Backend URL Not Configured (Set VITE_API_BASE_URL)'}
             </span>
           </div>
 

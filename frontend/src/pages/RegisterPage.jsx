@@ -18,7 +18,8 @@ import { getPasswordStrength, validateRegisterForm } from '../utils/authValidati
 import './AuthPages.css';
 
 export default function RegisterPage() {
-  const { currentUser, token, backendConnected, apiBaseUrl, register } = usePortal();
+  const { currentUser, token, backendConnected, isApiConfigured, apiBaseUrl, register } =
+    usePortal();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -111,8 +112,10 @@ export default function RegisterPage() {
             {backendConnected ? <Wifi size={15} /> : <WifiOff size={15} />}
             <span>
               {backendConnected
-                ? 'Backend Auth API Connected'
-                : `Backend Auth API Offline (${apiBaseUrl})`}
+                ? `Backend Auth API Connected (${apiBaseUrl})`
+                : isApiConfigured
+                ? `Backend Auth API Offline (${apiBaseUrl})`
+                : 'Backend URL Not Configured (Set VITE_API_BASE_URL)'}
             </span>
           </div>
 

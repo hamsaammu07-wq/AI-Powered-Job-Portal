@@ -1,0 +1,9 @@
+# Production Spring Boot settings (activate via SPRING_PROFILES_ACTIVE=prod)
+spring:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+
+server:
+  forward-headers-strategy: framework
