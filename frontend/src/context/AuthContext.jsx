@@ -84,10 +84,17 @@ function normalizeBackendApplication(a) {
 
 export function PortalProvider({ children }) {
   const [backendConnected, setBackendConnected] = useState(false);
-  const [token, setToken] = useState(() => localStorage.getItem(STORAGE_KEYS.TOKEN) || '');
-  const [currentUser, setCurrentUser] = useState(() =>
-    loadJson(STORAGE_KEYS.CURRENT_USER, null)
-  );
+  const [token, setToken] = useState(() => {
+    const saved = localStorage.getItem(STORAGE_KEYS.TOKEN) || '';
+    return saved === 'demo-offline-token' ? '' : saved;
+  });
+  const [currentUser, setCurrentUser] = useState(() => {
+    const savedToken = localStorage.getItem(STORAGE_KEYS.TOKEN) || '';
+    if (!savedToken || savedToken === 'demo-offline-token') {
+      return null;
+    }
+    return loadJson(STORAGE_KEYS.CURRENT_USER, null);
+  });
   const [users, setUsers] = useState(SAMPLE_USERS);
   const [jobs, setJobs] = useState(SAMPLE_JOBS);
   const [jobMetadata, setJobMetadata] = useState({ categories: [], companies: [] });
@@ -227,8 +234,12 @@ export function PortalProvider({ children }) {
             setJobs(adminJobs.map(normalizeBackendJob));
           }
         }
-      } catch {
-        // Keep existing state if sub-request fails
+      } catch (err) {
+        if (err?.status === 401) {
+          setToken('');
+          setCurrentUser(null);
+          setApplications([]);
+        }
       }
     },
     []
@@ -246,14 +257,14 @@ export function PortalProvider({ children }) {
     try {
       const res = await apiRequest('/auth/login', {
         method: 'POST',
-        body: { email: email.trim(), password },
+        body: { email: email.trim().toLowerCase(), password },
       });
       const userObj = {
         id: String(res.userId),
         name: res.fullName,
         email: res.email,
         role: res.role,
-        skills: ['Java', 'SQL', 'HTML', 'CSS', 'JavaScript'],
+        skills: [],
         isSample: false,
       };
       setToken(res.token);
@@ -263,23 +274,19 @@ export function PortalProvider({ children }) {
       await refreshAuthenticatedData(res.token, userObj);
       return { ok: true, user: userObj };
     } catch (err) {
-      // Only fall back to local demo accounts if backend server is unreachable (e.g., static GitHub Pages)
       if (err instanceof TypeError) {
-        const sampleMatch = SAMPLE_USERS.find(
-          (u) => u.email.toLowerCase() === email.trim().toLowerCase() && password === 'SampleDev#2026'
-        );
-        if (sampleMatch) {
-          setToken('demo-offline-token');
-          setCurrentUser(sampleMatch);
-          return { ok: true, user: sampleMatch };
-        }
+        setBackendConnected(false);
         return {
           ok: false,
-          error:
-            'Backend API is not running locally. Use one of the Sample Account buttons on the left to preview the portal on GitHub Pages.',
+          networkError: true,
+          error: `Authentication server unreachable (${API_BASE_URL}). Start the Spring Boot backend connected to PostgreSQL/H2 to verify credentials.`,
         };
       }
-      return { ok: false, error: err.message || 'Invalid email or password.' };
+      return {
+        ok: false,
+        error: err.message || 'Invalid email or password.',
+        validationErrors: err.validationErrors || null,
+      };
     }
   };
 
@@ -321,7 +328,19 @@ export function PortalProvider({ children }) {
       setBackendConnected(true);
       return { ok: true, email: res.email, role: res.role };
     } catch (err) {
-      return { ok: false, error: err.message || 'Registration failed.' };
+      if (err instanceof TypeError) {
+        setBackendConnected(false);
+        return {
+          ok: false,
+          networkError: true,
+          error: `Authentication server unreachable (${API_BASE_URL}). Start the Spring Boot backend connected to PostgreSQL/H2 to register new users.`,
+        };
+      }
+      return {
+        ok: false,
+        error: err.message || 'Registration failed.',
+        validationErrors: err.validationErrors || null,
+      };
     }
   };
 
@@ -507,6 +526,7 @@ export function PortalProvider({ children }) {
     <PortalContext.Provider
       value={{
         backendConnected,
+        apiBaseUrl: API_BASE_URL,
         token,
         currentUser,
         users,
