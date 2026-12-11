@@ -36,6 +36,7 @@ export default function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/jobs" element={<JobListingPage />} />
               <Route path="/jobs/:id" element={<JobDetailsPage />} />
+              <Route path="/resume-analyzer" element={<ResumeAnalyzerPage />} />
 
               {/* Job Seeker Protected Routes */}
               <Route
@@ -75,14 +76,6 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={['JOB_SEEKER']}>
                     <ApplyJobPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/resume-analyzer"
-                element={
-                  <ProtectedRoute allowedRoles={['JOB_SEEKER', 'ADMIN']}>
-                    <ResumeAnalyzerPage />
                   </ProtectedRoute>
                 }
               />

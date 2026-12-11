@@ -21,6 +21,7 @@ import {
   SAMPLE_RESUME_TEXT,
 } from '../data/sampleData';
 import { usePortal } from '../context/AuthContext';
+import { getHomePathForRole } from '../components/ProtectedRoute';
 import { analyzeResumeText } from '../utils/resumeAnalyzer';
 import MatchScoreGauge from '../components/MatchScoreGauge';
 import SampleDataBanner from '../components/SampleDataBanner';
@@ -113,8 +114,8 @@ export default function ResumeAnalyzerPage() {
     <div>
       <section className="page-header">
         <div className="container">
-          <Link to="/candidate-dashboard" className="back-link">
-            <ArrowLeft size={16} /> Back to Candidate Dashboard
+          <Link to={currentUser ? getHomePathForRole(currentUser.role) : '/'} className="back-link">
+            <ArrowLeft size={16} /> {currentUser ? 'Back to Dashboard' : 'Back to Home'}
           </Link>
           <span className="chip chip-navy">
             <Sparkles size={14} /> Grounded AI & PDFBox Resume Analyzer

@@ -69,6 +69,14 @@ export default function Navbar() {
                 <Search size={16} />
                 Search Jobs
               </NavLink>
+              <NavLink
+                to="/resume-analyzer"
+                className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                onClick={() => setMobileOpen(false)}
+              >
+                <FileSearch size={16} />
+                Resume Analyzer
+              </NavLink>
             </>
           ) : currentUser.role === 'JOB_SEEKER' ? (
             <>

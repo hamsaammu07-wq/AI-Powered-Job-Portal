@@ -28,7 +28,8 @@ export default function Footer() {
           <h4>Navigation</h4>
           <ul>
             <li><Link to="/">Home</Link></li>
-            <li><Link to="/jobs">Search Jobs</Link></li>
+            <li><Link to="/jobs">Browse All Jobs</Link></li>
+            <li><Link to="/resume-analyzer">AI Resume Analyzer</Link></li>
           </ul>
         </div>
 

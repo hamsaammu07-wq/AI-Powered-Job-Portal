@@ -39,6 +39,16 @@ export default function JobListingPage() {
     category: searchParams.get('category') || 'ALL',
     company: searchParams.get('company') || 'ALL',
   });
+
+  useEffect(() => {
+    setFilters((prev) => ({
+      ...prev,
+      keyword: searchParams.get('q') || '',
+      location: searchParams.get('loc') || '',
+      category: searchParams.get('category') || 'ALL',
+      company: searchParams.get('company') || 'ALL',
+    }));
+  }, [searchParams]);
   const [sortBy, setSortBy] = useState('latest');
   const [savedOnly, setSavedOnly] = useState(false);
   const [backendFilteredJobs, setBackendFilteredJobs] = useState(null);
@@ -104,6 +114,12 @@ export default function JobListingPage() {
         if (backendFilteredJobs !== null) return true;
         if (filters.category !== 'ALL' && job.category !== filters.category) return false;
         if (filters.company !== 'ALL' && job.company !== filters.company) return false;
+        if (
+          filters.experienceLevel !== 'ALL' &&
+          job.experienceLevel !== filters.experienceLevel
+        ) {
+          return false;
+        }
         if (filters.workMode !== 'ALL' && job.workMode !== filters.workMode) return false;
         if (filters.jobType !== 'ALL' && job.jobType !== filters.jobType) return false;
         if (

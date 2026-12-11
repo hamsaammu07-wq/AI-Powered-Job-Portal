@@ -35,6 +35,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState(location.state?.registeredEmail || '');
   const [password, setPassword] = useState('');
   const registeredMessage = location.state?.registeredMessage || '';
+  const redirectFrom = location.state?.from || '';
   const [showPassword, setShowPassword] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
@@ -205,6 +206,15 @@ export default function LoginPage() {
             <div className="auth-alert-success" role="status">
               <CheckCircle2 size={18} />
               <span>{registeredMessage}</span>
+            </div>
+          )}
+
+          {!registeredMessage && redirectFrom && (
+            <div className="auth-alert-info" role="status">
+              <KeyRound size={18} />
+              <span>
+                Sign in with your registered role account to open <code>{redirectFrom}</code>.
+              </span>
             </div>
           )}
 

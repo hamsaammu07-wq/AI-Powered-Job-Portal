@@ -191,9 +191,24 @@
 }
 
 .auth-alert-error svg,
-.auth-alert-success svg {
+.auth-alert-success svg,
+.auth-alert-info svg {
   flex-shrink: 0;
   margin-top: 1px;
+}
+
+.auth-alert-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--info-bg);
+  border: 1px solid var(--info-border);
+  color: var(--info-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 16px;
 }
 
 .auth-alert-success {
