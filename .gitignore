@@ -1,0 +1,26 @@
+# Dependencies & Build Outputs
+**/node_modules/
+**/dist/
+**/build/
+**/target/
+**/.mvn/apache-maven-*/
+*.jar
+*.war
+*.ear
+*.original
+
+# Environment & Secret Files
+.env
+**/.env
+.env.local
+**/.env.local
+.env.*.local
+!**/.env.example
+
+# Logs & OS / IDE Artifacts
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/

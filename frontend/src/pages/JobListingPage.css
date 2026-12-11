@@ -1,0 +1,188 @@
+.browse-section {
+  margin-bottom: 24px;
+}
+
+.browse-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.browse-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--navy-900);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.demo-inline-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--info-bg);
+  color: var(--info-text);
+  border: 1px solid var(--info-border);
+}
+
+.category-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.category-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-light);
+  background: var(--white);
+  color: var(--navy-900);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.category-pill-btn:hover {
+  border-color: var(--blue-400);
+  color: var(--blue-600);
+}
+
+.category-pill-btn.active {
+  background: linear-gradient(135deg, var(--navy-900), var(--blue-600));
+  color: var(--white);
+  border-color: var(--cyan-400);
+  box-shadow: var(--glow-blue-soft);
+}
+
+.pill-count {
+  font-size: 0.74rem;
+  opacity: 0.8;
+}
+
+.companies-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.company-chip-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--white);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.company-chip-card:hover {
+  border-color: var(--blue-400);
+  transform: translateY(-2px);
+}
+
+.company-chip-card.active {
+  background: var(--navy-900);
+  color: var(--white);
+  border-color: var(--cyan-400);
+  box-shadow: var(--glow-blue-soft);
+}
+
+.company-mini-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--navy-900), var(--blue-600));
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.company-chip-card strong {
+  display: block;
+  font-size: 0.86rem;
+}
+
+.company-chip-card small {
+  font-size: 0.74rem;
+  opacity: 0.75;
+}
+
+.listing-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.listing-count {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.listing-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sort-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue-600);
+}
+
+.sort-select {
+  width: auto;
+  padding: 7px 12px;
+  font-size: 0.86rem;
+}
+
+.empty-state {
+  padding: 46px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.empty-state h3 {
+  color: var(--navy-900);
+  font-family: var(--font-display);
+}
+
+.empty-state p {
+  color: var(--text-secondary);
+  max-width: 440px;
+}
+
+@media (max-width: 1024px) {
+  .companies-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .companies-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: novahire-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-job_portal}
+      POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME in .env or shell}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env or shell}
+    ports:
+      - "5432:5432"
+    volumes:
+      - novahire_pgdata:/var/lib/postgresql/data
+
+volumes:
+  novahire_pgdata:

@@ -1,0 +1,120 @@
+.apply-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 0.9fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.apply-form-card {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.apply-form-card h2 {
+  font-family: var(--font-display);
+  color: var(--navy-900);
+}
+
+.apply-subtext {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-top: -10px;
+}
+
+.upload-dropzone {
+  border: 2px dashed rgba(37, 99, 235, 0.35);
+  border-radius: var(--radius-md);
+  background: #f8fbff;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--blue-600);
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.upload-dropzone:hover {
+  border-color: var(--blue-500);
+  background: #eff6ff;
+}
+
+.sr-only-input {
+  display: none;
+}
+
+.uploaded-file-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--navy-900);
+  color: var(--cyan-300);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+}
+
+.apply-summary-card {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.apply-summary-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+.apply-summary-card p {
+  color: var(--text-on-navy-muted);
+  font-size: 0.9rem;
+}
+
+.apply-skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.apply-success-card {
+  max-width: 620px;
+  margin: 20px auto;
+  padding: 40px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.success-icon-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--success-bg);
+  color: var(--success-text);
+  border: 2px solid var(--success-border);
+}
+
+.success-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+@media (max-width: 900px) {
+  .apply-grid {
+    grid-template-columns: 1fr;
+  }
+}

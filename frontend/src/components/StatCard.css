@@ -1,0 +1,67 @@
+.stat-card {
+  padding: 20px;
+  border-radius: var(--radius-lg);
+}
+
+.stat-card-dark {
+  background: linear-gradient(145deg, var(--navy-900), var(--navy-800));
+  color: var(--white);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow: var(--shadow-md), 0 0 24px rgba(37, 99, 235, 0.2);
+}
+
+.stat-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.stat-card-dark .stat-label {
+  color: var(--text-on-navy-muted);
+}
+
+.stat-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(37, 99, 235, 0.12);
+  color: var(--blue-600);
+}
+
+.stat-card-dark .stat-icon-box {
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--cyan-300);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--navy-900);
+}
+
+.stat-card-dark .stat-value {
+  color: var(--white);
+}
+
+.stat-hint {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.stat-card-dark .stat-hint {
+  color: var(--cyan-300);
+}

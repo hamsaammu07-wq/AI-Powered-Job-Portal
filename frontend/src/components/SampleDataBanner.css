@@ -1,0 +1,31 @@
+.sample-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.24);
+  color: var(--navy-800);
+  font-size: 0.86rem;
+  margin-bottom: 22px;
+}
+
+.sample-banner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--navy-900);
+  color: var(--cyan-300);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.sample-banner-text {
+  flex: 1;
+  min-width: 220px;
+}

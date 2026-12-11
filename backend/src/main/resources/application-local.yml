@@ -1,0 +1,11 @@
+# Optional local profile when PostgreSQL server is not running locally.
+# Emulates PostgreSQL syntax in H2 so you can verify all REST APIs immediately.
+spring:
+  datasource:
+    url: jdbc:h2:mem:job_portal;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop

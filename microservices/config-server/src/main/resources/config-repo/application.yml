@@ -1,0 +1,18 @@
+# Shared configuration served by Spring Cloud Config Server to all microservices
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:Tm92YUhpcmVBSVNlY3JldEtleUZvckpXVDI1NkJpdFNpZ25pbmdLZXkyMDI2IQ==}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
